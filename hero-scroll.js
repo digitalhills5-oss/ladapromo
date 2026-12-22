@@ -26,6 +26,10 @@
   let requestedKey = '';
   let previousIndex = 0;
   let currentImage = null;
+  let preloadVersion = 0;
+  const loader = document.querySelector('.page-loader');
+  const loaderProgress = loader.querySelector('.page-loader-progress span');
+  const loaderPercent = loader.querySelector('.page-loader-percent');
 
   const clamp = value => Math.max(0, Math.min(1, value));
   const ease = value => {
@@ -56,6 +60,30 @@
     // Keep only nearby decoded frames, especially on mobile devices.
     while (cache.size > 24) cache.delete(cache.keys().next().value);
     return promise;
+  }
+
+  async function preloadHero() {
+    const version = ++preloadVersion;
+    const total = reducedMotion.matches || !context ? 1 : frameCount;
+    let next = 0;
+    let completed = 0;
+    async function loadNext() {
+      while (next < total && version === preloadVersion) {
+        const index = next++;
+        try {
+          await loadFrame(index);
+        } catch {
+          // Keep the landing accessible if an individual frame is unavailable.
+        }
+        if (version !== preloadVersion) return;
+        completed++;
+        const progress = completed / total;
+        loaderProgress.style.transform = `scaleX(${progress})`;
+        loaderPercent.textContent = `${Math.round(progress * 100)}%`;
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(8, total) }, loadNext));
+    if (version === preloadVersion) document.documentElement.classList.remove('is-loading');
   }
 
   function paint(image) {
@@ -195,6 +223,7 @@
     currentImage = null;
     cache.clear();
     fallback.src = frameURL(0);
+    if (document.documentElement.classList.contains('is-loading')) preloadHero();
     queueUpdate();
   }
 
@@ -207,5 +236,6 @@
     queueUpdate();
   });
   fallback.src = frameURL(0);
+  preloadHero();
   update();
 })();

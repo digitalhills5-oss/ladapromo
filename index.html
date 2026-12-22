@@ -6,11 +6,17 @@
 <meta name="dsh-design" content="web">
 <title>Промо-лендинг · LADA Azimut</title>
 <meta name="description" content="LADA Azimut — городской кроссовер АВТОВАЗа. Клиренс 208 мм, багажник 508 л, вариатор. От 1 899 000 ₽. Соберите свой Azimut и рассчитайте кредит.">
-<script>document.documentElement.classList.add("js")</script>
+<script>document.documentElement.classList.add("js","is-loading");window.setTimeout(function(){document.documentElement.classList.remove("is-loading")},20000)</script>
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
+
+<div class="page-loader" role="status" aria-live="polite" aria-label="Загрузка LADA Azimut">
+  <img src="assets/loader-logo.png" alt="LADA Azimut" width="416" height="54">
+  <div class="page-loader-progress" aria-hidden="true"><span></span></div>
+  <p>Загрузка <span class="page-loader-percent">0%</span></p>
+</div>
 
 <!-- 0. Шапка -->
 <header class="hdr" id="top">

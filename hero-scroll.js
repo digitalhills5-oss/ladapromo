@@ -4,6 +4,8 @@
   if (!root) return;
 
   const stage = root.querySelector('.hero-scroll-stage');
+  const media = root.querySelector('.hero-scroll-media');
+  const wordmark = root.querySelector('.hero-wordmark');
   const canvas = root.querySelector('canvas');
   const context = canvas.getContext('2d', { alpha: false });
   const fallback = root.querySelector('.hero-scroll-fallback');
@@ -14,6 +16,10 @@
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const mobile = matchMedia('(max-width:760px)');
   const frameCount = 179;
+  const assembledCarFrame = 54;
+  const handling = document.querySelector('#handling');
+  const handlingLayout = handling.querySelector('.handling-layout');
+  const handlingPhoto = handling.querySelector('.handling-photo');
   const cache = new Map();
   let animationFrame = 0;
   let requestVersion = 0;
@@ -104,6 +110,13 @@
     const reduced = reducedMotion.matches || !context;
     root.classList.toggle('is-reduced', reduced);
     if (reduced) {
+      stage.style.transform = '';
+      stage.style.visibility = '';
+      media.style.opacity = '1';
+      wordmark.style.opacity = '1';
+      root.classList.remove('is-final-frame');
+      handlingPhoto.style.removeProperty('--handling-width');
+      handlingPhoto.style.removeProperty('--handling-shadow');
       narrative.removeAttribute('aria-hidden');
       manifest.removeAttribute('aria-hidden');
       manifest.style.opacity = '1';
@@ -119,11 +132,29 @@
       return;
     }
 
-    const screens = Math.max(0, -root.getBoundingClientRect().top / stage.clientHeight);
-    // Four viewport lengths traverse all fifteen seconds of the source video.
-    const filmProgress = clamp(screens / 4);
-    const index = Math.round(filmProgress * (frameCount - 1));
-    showFrame(index);
+    const rootBounds = root.getBoundingClientRect();
+    const height = stage.clientHeight;
+    const handlingEntry = clamp((height - handling.getBoundingClientRect().top) / height);
+    handlingPhoto.style.setProperty('--handling-shadow', 1 - ease(handlingEntry / 0.5));
+    const overlap = Math.max(0, Math.min(height * 0.5, height - rootBounds.bottom));
+    stage.style.transform = `translateY(${overlap}px)`;
+    stage.style.visibility = handlingEntry >= 0.5 ? 'hidden' : 'visible';
+
+    // Keep the video full bleed through 10% of the viewport, then ease to
+    // the regular content width by the time its top reaches the midpoint.
+    const widthProgress = ease((handlingEntry - 0.1) / 0.4);
+    const viewport = document.documentElement.clientWidth;
+    const content = handlingLayout.clientWidth;
+    handlingPhoto.style.setProperty('--handling-width', `${viewport + (content - viewport) * widthProgress}px`);
+
+    const screens = Math.max(0, -rootBounds.top / height);
+    // Traverse the full sequence before the earlier manifest reveal.
+    const filmLength = 3.6;
+    const filmProgress = clamp(screens / filmLength);
+    const framePosition = filmProgress * (frameCount - 1);
+    const index = Math.round(framePosition);
+    root.classList.toggle('is-final-frame', filmProgress === 1);
+    wordmark.style.opacity = 1 - ease((framePosition - 34) / (assembledCarFrame - 34));
 
     scenes.forEach((scene, sceneIndex) => {
       const start = sceneIndex / scenes.length;
@@ -135,14 +166,18 @@
       scene.style.transform = `translateY(${(1 - opacity) * 18}px)`;
       scene.setAttribute('aria-hidden', opacity < 0.5);
     });
-    narrative.setAttribute('aria-hidden', screens >= 4);
+    narrative.setAttribute('aria-hidden', screens >= filmLength);
 
-    const manifestProgress = clamp((screens - 4) / 1.35);
-    manifest.style.opacity = screens >= 4 ? '1' : '0';
-    // During the second sentence, fade the final frame completely into darkness.
-    const shadeProgress = ease((manifestProgress - 1 / sentences.length) * sentences.length);
-    manifest.style.setProperty('--manifest-shade', shadeProgress);
-    manifest.setAttribute('aria-hidden', screens < 4);
+    const manifestStart = filmLength + 0.36;
+    const manifestProgress = clamp((screens - manifestStart) / 1.35);
+    // Let the final frame dissolve into the stage background before revealing the text.
+    const mediaOpacity = 1 - ease((screens - filmLength) / 0.3);
+    media.style.opacity = mediaOpacity;
+    if (mediaOpacity > 0) showFrame(index);
+
+    const exitProgress = ease(handlingEntry / 0.5);
+    manifest.style.opacity = screens >= manifestStart ? 1 - exitProgress : '0';
+    manifest.setAttribute('aria-hidden', screens < manifestStart || exitProgress === 1);
     sentences.forEach((sentence, sentenceIndex) => {
       const progress = ease(manifestProgress * sentences.length - sentenceIndex);
       sentence.style.opacity = progress;

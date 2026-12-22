@@ -37,13 +37,20 @@
 <!-- Первый экран: покадровая история от прокрутки -->
 <section class="hero-scroll" id="hero" aria-label="LADA Azimut — своя машина, свой курс">
   <div class="hero-scroll-stage">
-    <img class="hero-scroll-fallback" src="assets/hero-sequence/desktop/000.webp" alt="LADA Azimut — детали нового кроссовера" fetchpriority="high">
-    <canvas class="hero-scroll-canvas" aria-hidden="true"></canvas>
-    <div class="hero-scroll-shade" aria-hidden="true"></div>
+    <div class="hero-scroll-media">
+      <img class="hero-scroll-fallback" src="assets/hero-sequence/desktop/000.webp" alt="LADA Azimut — детали нового кроссовера" fetchpriority="high">
+      <canvas class="hero-scroll-canvas" aria-hidden="true"></canvas>
+      <picture class="hero-final-frame" aria-hidden="true">
+        <source media="(max-width:760px)" srcset="assets/hero-sequence/mobile/178.webp">
+        <img src="assets/hero-sequence/desktop/178.webp" alt="">
+      </picture>
+      <div class="hero-scroll-shade" aria-hidden="true"></div>
+    </div>
+    <h1 class="hero-wordmark">AZIMUT</h1>
     <div class="hero-narrative wrap">
       <div class="hero-scene-copy" data-hero-scene="0">
-        <p class="eyebrow">Новый кроссовер LADA</p>
-        <h1>Azimut</h1>
+        <p class="eyebrow">Новый</p>
+        <h2 class="hero-first-title">Кроссовер Лада</h2>
         <p class="hero-scene-description">Свой курс. Своя машина.</p>
       </div>
       <div class="hero-scene-copy" data-hero-scene="1" aria-hidden="true">
@@ -89,21 +96,37 @@
 
 <!-- 3. Дизайн -->
 <section class="design" id="design" aria-labelledby="design-h">
-  <div class="wrap split">
+  <div class="wrap split design-intro" data-reveal>
     <div>
       <p class="eyebrow" data-reveal>Дизайн</p>
-      <h2 id="design-h" class="h2" data-reveal>Рубленые грани. Ровный голос.</h2>
+      <h2 id="design-h" class="h2"><span>Рубленые грани.</span> <span>Ровный голос.</span></h2>
     </div>
-    <p class="lead" data-reveal style="--d:120ms">Кузов собран из 842 новых деталей. Поднятая линия капота, покатая крыша и наклонные задние стойки. Фирменная светодиодная «Х-графика» спереди и сплошной фонарь через всю корму с надписью LADA. Чёрная крыша — в версии «Статус» и пакете «Стиль».</p>
+    <p class="lead">Кузов собран из 842 новых деталей. Поднятая линия капота, покатая крыша и наклонные задние стойки. Фирменная светодиодная «Х-графика» спереди и сплошной фонарь через всю корму с надписью LADA. Чёрная крыша — в версии «Статус» и пакете «Стиль».</p>
   </div>
   <div class="wrap duo">
-    <figure class="photo-card" data-reveal style="--d:0ms">
-      <img src="assets/front.jpg" alt="Передняя часть Azimut: Х-образные светодиодные фары и решётка с логотипом LADA">
-      <figcaption><b>Светодиодная оптика</b> во всех комплектациях. Ходовые огни продолжают линию решётки и уходят вниз, к бамперу.</figcaption>
+    <figure class="photo-card" data-reveal>
+      <img src="assets/face-topaz-enhance-2x.webp" alt="LADA Azimut с контрастной тёмной крышей" loading="lazy">
+      <figcaption><b>Двухцветная окраска кузова.</b></figcaption>
     </figure>
     <figure class="photo-card" data-reveal style="--d:90ms">
-      <img src="assets/rear.jpg" alt="Корма Azimut: сплошной красный фонарь во всю ширину и надпись LADA">
+      <video src="assets/banper.mp4" poster="assets/rear.jpg" aria-label="Задняя часть LADA Azimut" muted loop playsinline autoplay preload="metadata" disablepictureinpicture data-play-on-view></video>
       <figcaption><b>Сквозной фонарь</b> через всю ширину кормы. Неокрашенная защита по низу кузова не боится реагентов и щебня.</figcaption>
+    </figure>
+    <figure class="photo-card" data-reveal style="--d:90ms">
+      <video src="assets/weel.mp4" poster="assets/design-clearance.webp" aria-label="Колесо LADA Azimut" muted loop playsinline autoplay preload="metadata" disablepictureinpicture data-play-on-view></video>
+      <figcaption><b>Дорожный просвет 208 мм.</b></figcaption>
+    </figure>
+    <figure class="photo-card" data-reveal>
+      <img src="assets/back.webp" alt="Задний фонарь LADA Azimut" loading="lazy">
+      <figcaption><b>Задние фонари</b> с динамическим указателем поворота.</figcaption>
+    </figure>
+    <figure class="photo-card" data-reveal style="--d:90ms">
+      <img src="assets/side.jpg" alt="Защитные накладки в нижней части дверей Azimut" loading="lazy">
+      <figcaption><b>Накладки дверей</b> полностью защищают от пыли и грязи.</figcaption>
+    </figure>
+    <figure class="photo-card" data-reveal style="--d:0ms">
+      <video src="assets/far2.mp4" poster="assets/front.jpg" aria-label="Передняя светодиодная оптика LADA Azimut" muted loop playsinline autoplay preload="metadata" disablepictureinpicture data-play-on-view></video>
+      <figcaption><b>Светодиодная оптика</b> во всех комплектациях. Ходовые огни продолжают линию решётки и уходят вниз, к бамперу.</figcaption>
     </figure>
   </div>
 </section>
@@ -115,17 +138,21 @@
     <section class="launch-film" aria-label="LADA Azimut — презентационный ролик">
       <video src="assets/Azimut-Launch.mp4" aria-label="Презентация LADA Azimut" muted loop playsinline preload="metadata" disablepictureinpicture data-play-on-view></video>
     </section>
-    <div class="wrap comfort-heading"><p class="eyebrow">Комфорт</p><h2 class="h2" id="comfort-h">Пространство для каждой поездки</h2></div>
+    <div class="wrap comfort-heading"><p class="eyebrow">Комфорт</p><h2 class="h2" id="comfort-h" data-reveal>Пространство для каждой поездки</h2></div>
     <div class="comfort-window" tabindex="0" aria-label="Особенности комфорта">
       <div class="comfort-track">
         <article class="comfort-card"><img src="assets/advantages/multimedia.webp" alt="Мультимедиа с ИИ-помощником от Сбера с голосовым управлением, навигацией" loading="lazy"><div><h3>Мультимедиа с ИИ-помощником от Сбера с голосовым управлением, навигацией</h3></div></article>
-        <article class="comfort-card"><img src="assets/advantages/instruments.webp" alt="Цифровая комбинация приборов с отображением навигации" loading="lazy"><div><h3>Цифровая комбинация приборов с отображением навигации</h3></div></article>
-        <article class="comfort-card"><img src="assets/advantages/roof.webp" alt="Большая панорамная крыша с электрической шторкой" loading="lazy"><div><h3>Большая панорамная крыша с электрической шторкой</h3></div></article>
-        <article class="comfort-card"><img src="assets/advantages/armrests.webp" alt="Подлокотники первого и второго рядов" loading="lazy"><div><h3>Подлокотники первого и второго рядов</h3></div></article>
         <article class="comfort-card"><img src="assets/advantages/seats.webp" alt="Отделка сидений натуральной кожей с перфорацией" loading="lazy"><div><h3>Отделка сидений натуральной кожей с перфорацией</h3></div></article>
+        <article class="comfort-card"><img src="assets/advantages/armrests.webp" alt="Подлокотники первого и второго рядов" loading="lazy"><div><h3>Подлокотники первого и второго рядов</h3></div></article>
+        <article class="comfort-card"><img src="assets/advantages/roof.webp" alt="Большая панорамная крыша с электрической шторкой" loading="lazy"><div><h3>Большая панорамная крыша с электрической шторкой</h3></div></article>
         <article class="comfort-card"><img src="assets/advantages/trunk.webp" alt="Объем багажника 508 л" loading="lazy"><div><h3>Объем багажника 508 л</h3></div></article>
         <article class="comfort-card"><img src="assets/advantages/power-seats.webp" alt="Электропривод передних сидений" loading="lazy"><div><h3>Электропривод передних сидений</h3></div></article>
         <article class="comfort-card"><img src="assets/advantages/climate.webp" alt="Двухзонный климат-контроль" loading="lazy"><div><h3>Двухзонный климат-контроль</h3></div></article>
+        <article class="comfort-card"><img src="assets/advantages/instruments.webp" alt="Цифровая комбинация приборов с отображением навигации" loading="lazy"><div><h3>Цифровая комбинация приборов с отображением навигации</h3></div></article>
+      </div>
+      <div class="comfort-carousel-controls" role="group" aria-label="Управление слайдами комфорта">
+        <button type="button" class="comfort-carousel-arrow" data-comfort-next aria-label="Следующий слайд"><svg class="comfort-carousel-progress" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"></circle><circle class="comfort-carousel-progress-ring" cx="24" cy="24" r="22" pathLength="1"></circle></svg><span aria-hidden="true">→</span></button>
+        <div class="comfort-carousel-dots" role="group" aria-label="Слайды комфорта"></div>
       </div>
     </div>
   </div>
@@ -155,19 +182,22 @@
 </section>
 
 <!-- Безопасность и технологии -->
-<section class="comfort safety-gallery" id="safety" aria-labelledby="safety-h">
+<section class="comfort comfort-with-film safety-gallery" id="safety" aria-labelledby="safety-h">
   <div class="comfort-sticky">
-    <div class="wrap comfort-heading" id="technology"><p class="eyebrow">Безопасность и технологии</p><h2 class="h2" id="safety-h">Спокойствие в каждой поездке</h2></div>
+    <div class="wrap comfort-heading" id="technology"><p class="eyebrow">Безопасность и технологии</p><h2 class="h2" id="safety-h" data-reveal>Спокойствие в каждой поездке</h2></div>
     <div class="comfort-window" tabindex="0" aria-label="Безопасность и технологии LADA Azimut">
       <div class="comfort-track">
+        <article class="comfort-card"><img src="assets/advantages/heating.webp" alt="Зимний пакет" loading="lazy"><div><h3>Зимний пакет</h3><p>Подогрев сидений, стёкол и форсунок — комфортный старт даже в морозное утро.</p></div></article>
+        <article class="comfort-card"><img src="assets/advantages/charger.webp" alt="Беспроводная зарядка" loading="lazy"><div><h3>Беспроводная зарядка</h3><p>Смартфон остаётся заряженным, а музыка и звонки — доступны без лишних проводов.</p></div></article>
+        <article class="comfort-card"><img src="assets/advantages/komf01.webp" alt="LADA Connect — удалённое управление автомобилем через приложение" loading="lazy"><div><h3>LADA Connect</h3><p>Удалённый запуск, статус автомобиля и онлайн-сервисы в приложении на первые три года.</p></div></article>
+        <article class="comfort-card"><img src="assets/advantages/blind-spot-control.png" alt="Контроль слепых зон" loading="lazy"><div><h3>Контроль слепых зон</h3><p>Система предупреждает о приближении автомобиля сбоку при перестроении.</p></div></article>
+        <article class="comfort-card"><img src="assets/advantages/rear-assist.webp" alt="Помощь при выезде задним ходом" loading="lazy"><div><h3>Помощь при выезде задним ходом</h3><p>Ассистент замечает помехи сзади и предупреждает о возможном столкновении.</p></div></article>
         <article class="comfort-card"><img src="assets/front.jpg" alt="Камеры кругового обзора" loading="lazy"><div><h3>Камеры кругового обзора</h3><p>Панорамный вид помогает парковаться и выезжать из тесных дворов.</p></div></article>
         <article class="comfort-card"><img src="assets/interior-hotspots/airbags.webp" alt="6 подушек безопасности" loading="lazy"><div><h3>6 подушек безопасности</h3><p>Защита водителя и пассажиров в передней и боковой зонах салона.</p></div></article>
-        <article class="comfort-card"><img src="assets/azimut-exterior-360/hotspots/blind-spot.webp" alt="Контроль слепых зон" loading="lazy"><div><h3>Контроль слепых зон</h3><p>Система предупреждает о приближении автомобиля сбоку при перестроении.</p></div></article>
-        <article class="comfort-card"><img src="assets/rear.jpg" alt="Помощь при выезде задним ходом" loading="lazy"><div><h3>Помощь при выезде задним ходом</h3><p>Ассистент замечает помехи сзади и предупреждает о возможном столкновении.</p></div></article>
-        <article class="comfort-card"><img src="assets/dash.jpg" alt="Два цифровых экрана" loading="lazy"><div><h3>Два цифровых экрана</h3><p>Приборная панель и мультимедиа с экраном 10,25″, навигацией 2ГИС и ассистентом Сбера.</p></div></article>
-        <article class="comfort-card"><img src="assets/interior-hotspots/connect.webp" alt="LADA Connect" loading="lazy"><div><h3>LADA Connect</h3><p>Удалённый запуск, статус автомобиля и онлайн-сервисы в приложении на первые три года.</p></div></article>
-        <article class="comfort-card"><img src="assets/advantages/charger.webp" alt="Беспроводная зарядка" loading="lazy"><div><h3>Беспроводная зарядка</h3><p>Смартфон остаётся заряженным, а музыка и звонки — доступны без лишних проводов.</p></div></article>
-        <article class="comfort-card"><img src="assets/advantages/heating.webp" alt="Зимний пакет" loading="lazy"><div><h3>Зимний пакет</h3><p>Подогрев сидений, стёкол и форсунок — комфортный старт даже в морозное утро.</p></div></article>
+      </div>
+      <div class="comfort-carousel-controls" role="group" aria-label="Управление слайдами безопасности и технологий">
+        <button type="button" class="comfort-carousel-arrow" data-comfort-next aria-label="Следующий слайд"><svg class="comfort-carousel-progress" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"></circle><circle class="comfort-carousel-progress-ring" cx="24" cy="24" r="22" pathLength="1"></circle></svg><span aria-hidden="true">→</span></button>
+        <div class="comfort-carousel-dots" role="group" aria-label="Слайды безопасности и технологий"></div>
       </div>
     </div>
   </div>
@@ -344,7 +374,6 @@
 
 <!-- 11. Тест-драйв -->
 <section class="drive" id="drive" aria-labelledby="dr-h">
-  <img class="drive-img" src="assets/hero.jpg" alt="" aria-hidden="true">
   <div class="wrap drive-in">
     <div class="drive-copy">
       <p class="eyebrow eyebrow-light" data-reveal>Тест-драйв</p>

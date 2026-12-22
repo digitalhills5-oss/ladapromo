@@ -350,47 +350,171 @@
     });
   }
 
-  $$('.comfort').forEach((comfort) => {
-    const comfortTrack = $('.comfort-track', comfort);
-    const comfortCards = $$('.comfort-card', comfort);
-    const motionQuery = matchMedia(comfort.classList.contains('comfort-with-film')
-      ? '(max-width:760px), (max-height:1049px), (prefers-reduced-motion:reduce)'
-      : '(max-width:760px), (prefers-reduced-motion:reduce)');
-    let comfortFrame = 0;
-    function updateComfort() {
-      comfortFrame = 0;
-      if (!motionQuery.matches) {
-        const bounds = comfort.getBoundingClientRect();
-        const sticky = $('.comfort-sticky', comfort);
-        const distance = Math.max(1, comfort.offsetHeight - sticky.offsetHeight);
-        const pinTop = parseFloat(getComputedStyle(sticky).top) || 0;
-        const progress = Math.max(0, Math.min(1, (pinTop - bounds.top) / distance));
-        const travel = comfortCards[comfortCards.length - 1].offsetLeft - comfortCards[0].offsetLeft;
-        comfortTrack.style.transform = `translateX(${-travel * progress}px)`;
+  /* ---------- Циклические галереи ---------- */
+  $$('#comfort, #safety').forEach((gallery) => {
+    const isComfort = gallery.classList.contains('comfort-with-film');
+    const prefix = isComfort ? 'comfort' : 'safety';
+    const windowEl = $('.comfort-window', gallery);
+    const track = $('.comfort-track', gallery);
+    const originalCards = $$('.comfort-card', track);
+    const prev = $(`[data-${prefix}-prev]`, gallery);
+    const next = $(`[data-${prefix}-next]`, gallery);
+    const dots = $(`.${prefix}-carousel-dots`, gallery);
+    if (!windowEl || !track || !next || !dots || originalCards.length < 2) return;
+
+    const total = originalCards.length;
+    const cloneCount = 2;
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const wrapIndex = value => (value + total) % total;
+    originalCards.forEach(card => { $('img', card).draggable = false; });
+    function cloneCard(card) {
+      const clone = card.cloneNode(true);
+      clone.setAttribute('aria-hidden', 'true');
+      return clone;
+    }
+    track.append(...originalCards.slice(0, cloneCount).map(cloneCard));
+    track.prepend(...originalCards.slice(-cloneCount).map(cloneCard));
+    const cards = $$('.comfort-card', track);
+    let index = cloneCount + (isComfort ? 1 : 0);
+    let animating = false;
+    let animationTimer = 0;
+    let pointerStart = null;
+    let autoplayTimer = 0;
+    let carouselVisible = !('IntersectionObserver' in window);
+    const progressRing = $('.comfort-carousel-progress-ring', gallery);
+    let progressAnimation = null;
+    const dotButtons = [];
+
+    function scheduleAutoplay() {
+      clearTimeout(autoplayTimer);
+      if (progressAnimation) progressAnimation.cancel();
+      if (!isComfort || !carouselVisible || document.hidden || reducedMotion.matches || pointerStart) return;
+      if (progressRing && progressRing.animate) {
+        progressAnimation = progressRing.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 3000, fill: 'forwards' });
       }
-      let focused = comfortCards[0];
-      let closest = Infinity;
-      comfortCards.forEach((card) => {
-        const bounds = card.getBoundingClientRect();
-        card.classList.toggle('is-visible', bounds.right > 0 && bounds.left < innerWidth && bounds.bottom > 0 && bounds.top < innerHeight);
-        const distance = Math.abs(bounds.left + bounds.width / 2 - innerWidth / 2);
-        if (distance < closest) {
-          focused = card;
-          closest = distance;
-        }
+      autoplayTimer = setTimeout(() => {
+        goTo(index + 1);
+        scheduleAutoplay();
+      }, 3000);
+    }
+
+    for (let i = 0; i < total; i += 1) {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = `${prefix}-carousel-dot`;
+      if (!isComfort) dot.setAttribute('role', 'tab');
+      dot.setAttribute('aria-label', `Слайд ${i + 1}`);
+      dot.addEventListener('click', () => {
+        const active = wrapIndex(index - cloneCount);
+        // Use the adjacent copy when switching between the first and last slides.
+        if (active === total - 1 && i === 0) goTo(index + 1);
+        else if (active === 0 && i === total - 1) goTo(index - 1);
+        else goTo(cloneCount + i);
       });
-      comfortCards.forEach(card => card.classList.toggle('is-focused', card === focused));
+      dotButtons.push(dot);
+      dots.append(dot);
     }
-    function queueComfort() {
-      if (!comfortFrame) comfortFrame = requestAnimationFrame(updateComfort);
+
+    function render(instant = false) {
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      const cardWidth = parseFloat(getComputedStyle(cards[0]).width) || cards[0].offsetWidth;
+      const offset = (windowEl.clientWidth - cardWidth) / 2;
+      windowEl.classList.toggle('is-jumping', instant);
+      track.style.transition = instant ? 'none' : '';
+      track.style.setProperty('transform', `translate3d(${offset - index * (cardWidth + gap)}px,0,0)`, 'important');
+      cards.forEach((card, i) => card.classList.toggle('is-focused', i === index));
+      const active = wrapIndex(index - cloneCount);
+      dotButtons.forEach((dot, i) => {
+        dot.classList.toggle('is-active', i === active);
+        dot.setAttribute(isComfort ? 'aria-current' : 'aria-selected', String(i === active));
+      });
+      if (instant) {
+        track.getBoundingClientRect();
+        windowEl.classList.remove('is-jumping');
+      }
     }
-    addEventListener('scroll', queueComfort, { passive: true });
-    $('.comfort-window', comfort).addEventListener('scroll', queueComfort, { passive: true });
-    addEventListener('resize', queueComfort);
-    updateComfort();
+    function finishTransition() {
+      clearTimeout(animationTimer);
+      const normalized = cloneCount + wrapIndex(index - cloneCount);
+      if (index !== normalized) {
+        index = normalized;
+        render(true);
+      }
+      animating = false;
+    }
+    function goTo(nextIndex) {
+      if (animating || nextIndex === index) return;
+      index = nextIndex;
+      scheduleAutoplay();
+      if (reducedMotion.matches) {
+        index = cloneCount + wrapIndex(index - cloneCount);
+        render(true);
+        return;
+      }
+      animating = true;
+      render();
+      animationTimer = setTimeout(finishTransition, 650);
+    }
+    track.addEventListener('transitionend', event => {
+      if (event.target === track && event.propertyName === 'transform') finishTransition();
+    });
+    if (prev) prev.addEventListener('click', () => goTo(index - 1));
+    next.addEventListener('click', () => goTo(index + 1));
+    windowEl.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') { event.preventDefault(); goTo(index - 1); }
+      if (event.key === 'ArrowRight') { event.preventDefault(); goTo(index + 1); }
+    });
+    if (isComfort) {
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(entries => {
+          carouselVisible = entries[0].isIntersecting;
+          scheduleAutoplay();
+        }, { threshold: 0.1 }).observe(windowEl);
+      }
+      document.addEventListener('visibilitychange', scheduleAutoplay);
+      windowEl.addEventListener('pointerdown', event => {
+        if (!event.isPrimary || event.button !== 0 || event.target.closest('button')) return;
+        pointerStart = { x: event.clientX, y: event.clientY };
+        scheduleAutoplay();
+        windowEl.setPointerCapture(event.pointerId);
+      });
+      windowEl.addEventListener('pointerup', event => {
+        if (!pointerStart) return;
+        const dx = event.clientX - pointerStart.x;
+        const dy = event.clientY - pointerStart.y;
+        pointerStart = null;
+        if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy)) goTo(index + (dx < 0 ? 1 : -1));
+        scheduleAutoplay();
+      });
+      windowEl.addEventListener('pointercancel', () => { pointerStart = null; scheduleAutoplay(); });
+    }
+    function refreshLayout() {
+      finishTransition();
+      render(true);
+    }
+    addEventListener('resize', refreshLayout);
+    reducedMotion.addEventListener('change', refreshLayout);
+    if (isComfort) reducedMotion.addEventListener('change', scheduleAutoplay);
+    render(true);
+    scheduleAutoplay();
   });
 
   const handlingVideo = $('.handling-photo video');
+  const handlingPhoto = $('.handling-photo');
+  if ('IntersectionObserver' in window && !reduce) {
+    handlingPhoto.classList.add('caption-reveal');
+    const captionObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        const visibleHeight = entry.intersectionRect.height;
+        const requiredHeight = Math.min(entry.boundingClientRect.height, innerHeight) * 0.98;
+        if (entry.isIntersecting && visibleHeight >= requiredHeight) {
+          handlingPhoto.classList.add('caption-visible');
+          captionObserver.unobserve(handlingPhoto);
+        }
+      });
+    }, { threshold: Array.from({ length: 101 }, (_, index) => index / 100) });
+    captionObserver.observe(handlingPhoto);
+  }
   handlingVideo.addEventListener('playing', () => {
     handlingVideo.classList.add('has-started');
   }, { once: true });

@@ -15,44 +15,71 @@
 
   /* шапка */
   const hdr = $('.hdr');
-  const onScroll = () => hdr.classList.toggle('is-solid', scrollY > innerHeight * 0.6);
-  addEventListener('scroll', onScroll, { passive: true }); onScroll();
-
-  /* ---------- 3D-обзор ---------- */
-  const stage = $('#v3-stage');
-  const frames = $$('.v3-frame', stage);
-  const hots = $$('.hot', stage);
-  const range = $('#v3-range');
-  const pano = $('.v3-pano', stage);
-  let angle = 0, mode = 'ext', panoX = 0;
-  const setAngle = (a) => {
-    angle = (a + frames.length) % frames.length;
-    frames.forEach((f, i) => f.classList.toggle('is-on', i === angle));
-    hots.forEach((h) => h.classList.toggle('is-on', +h.dataset.hotAngle === angle));
-    range.value = angle;
+  const onScroll = () => {
+    hdr.classList.toggle('is-solid', scrollY > innerHeight * 0.6);
   };
-  setAngle(0);
-  range.addEventListener('input', () => setAngle(+range.value));
-  let dragX = null, acc = 0;
-  stage.addEventListener('pointerdown', (e) => { if (e.target.closest('.hot')) return; dragX = e.clientX; acc = 0; stage.setPointerCapture(e.pointerId); });
-  stage.addEventListener('pointermove', (e) => {
-    if (dragX === null) return;
-    const dx = e.clientX - dragX; dragX = e.clientX;
-    if (mode === 'int') { panoX += dx; pano.style.backgroundPosition = `${panoX}px 50%`; return; }
-    acc += dx;
-    if (Math.abs(acc) > 90) { setAngle(angle + (acc < 0 ? 1 : -1)); acc = 0; }
-  });
-  stage.addEventListener('pointerup', () => { dragX = null; });
-  stage.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight') { mode === 'int' ? (panoX -= 60, pano.style.backgroundPosition = `${panoX}px 50%`) : setAngle(angle + 1); e.preventDefault(); }
-    if (e.key === 'ArrowLeft') { mode === 'int' ? (panoX += 60, pano.style.backgroundPosition = `${panoX}px 50%`) : setAngle(angle - 1); e.preventDefault(); }
-  });
-  $$('[data-v3]').forEach((b) => b.addEventListener('click', () => {
-    mode = b.dataset.v3;
-    $$('[data-v3]').forEach((x) => { x.classList.toggle('is-on', x === b); x.setAttribute('aria-selected', x === b); });
-    $$('[data-v3-pane]').forEach((p) => p.classList.toggle('is-on', p.dataset.v3Pane === mode));
-    range.disabled = mode === 'int';
-  }));
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+  onScroll();
+
+  /* Мягкая прокрутка колеса мыши с нативным позиционированием страницы. */
+  const scrollMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let scrollFrame = 0;
+  let scrollTarget = scrollY;
+  let scrollTime = 0;
+  let lastScrollPosition = scrollY;
+
+  function stopSmoothScroll() {
+    cancelAnimationFrame(scrollFrame);
+    scrollFrame = 0;
+    scrollTarget = scrollY;
+  }
+
+  function smoothScrollStep(now) {
+    if (document.body.classList.contains('dialog-open')) {
+      stopSmoothScroll();
+      return;
+    }
+    const elapsed = Math.min(64, now - scrollTime);
+    scrollTime = now;
+    const maximum = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+    scrollTarget = Math.max(0, Math.min(maximum, scrollTarget));
+    const difference = scrollTarget - scrollY;
+    const position = Math.abs(difference) < 4 ? scrollTarget : scrollY + difference * (1 - Math.exp(-elapsed / 110));
+    window.scrollTo({ top: position, behavior: 'instant' });
+    lastScrollPosition = scrollY;
+    if (Math.abs(scrollTarget - scrollY) > 1) scrollFrame = requestAnimationFrame(smoothScrollStep);
+    else scrollFrame = 0;
+  }
+
+  addEventListener('wheel', (event) => {
+    if (event.defaultPrevented || event.ctrlKey || scrollMotion.matches || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    if (document.body.classList.contains('dialog-open') || event.target.closest('dialog, input[type="range"]')) {
+      stopSmoothScroll();
+      return;
+    }
+    for (let element = event.target; element && element !== document.body; element = element.parentElement) {
+      const style = getComputedStyle(element);
+      if (/(auto|scroll)/.test(style.overflowY) && element.scrollHeight > element.clientHeight) {
+        stopSmoothScroll();
+        return;
+      }
+    }
+    const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
+    if (!delta) return;
+    event.preventDefault();
+    if (!scrollFrame) {
+      scrollTarget = scrollY;
+      scrollTime = performance.now();
+    }
+    scrollTarget = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, scrollTarget + delta));
+    if (!scrollFrame) scrollFrame = requestAnimationFrame(smoothScrollStep);
+  }, { passive: false });
+  addEventListener('scroll', () => {
+    if (scrollFrame && Math.abs(scrollY - lastScrollPosition) > 2) stopSmoothScroll();
+  }, { passive: true });
+  ['pointerdown', 'touchstart', 'keydown'].forEach(type => addEventListener(type, stopSmoothScroll, { passive: true }));
+  scrollMotion.addEventListener('change', stopSmoothScroll);
 
   /* ---------- Конфигуратор ---------- */
   // Рекомендованные цены АВТОВАЗа, 01.12.2026
@@ -63,18 +90,18 @@
   };
   const TRIM = { drive: 'Драйв', techno: 'Техно', status: 'Статус' };
   const ENG = { mt: '1,6 MT · 120 л. с.', cvt: '1,8 CVT · 132 л. с.' };
-  // Цвета кузова (каталог дилеров). filter — грубая перекраска фото «Гоби» для прототипа
+  // Цвета с готовыми последовательностями кадров экстерьера.
   const COLORS = [
-    { id: 256, name: 'Гоби', hex: '#9a907f', f: 'none' },
-    { id: 221, name: 'Ледниковый', hex: '#ecebe6', f: 'grayscale(1) brightness(1.55) contrast(.9)' },
-    { id: 691, name: 'Платина', hex: '#b9bcbf', f: 'grayscale(1) brightness(1.25)' },
-    { id: 633, name: 'Борнео', hex: '#5f6266', f: 'grayscale(1) brightness(.85)' },
-    { id: 672, name: 'Пантера', hex: '#1b1b1d', f: 'grayscale(1) brightness(.55) contrast(1.2)' },
-    { id: 395, name: 'Серенада', hex: '#3d5876', f: 'sepia(.4) hue-rotate(170deg) saturate(2.2) brightness(.85)' },
-    { id: 393, name: 'Эмеральд', hex: '#3e5a4b', f: 'sepia(.5) hue-rotate(90deg) saturate(1.8) brightness(.8)' },
-    { id: 790, name: 'Кориандр', hex: '#6d5442', f: 'sepia(.6) saturate(1.6) brightness(.75)' },
-    { id: 181, name: 'Фламенко', hex: '#a33a2f', f: 'sepia(1) hue-rotate(-40deg) saturate(4) brightness(.8)' },
+    { id: 256, name: 'Гоби', hex: '#9a907f', folder: 'gobi' },
+    { id: 221, name: 'Ледниковый', hex: '#ecebe6', folder: 'ice' },
+    { id: 633, name: 'Борнео', hex: '#5f6266', folder: 'borneo' },
+    { id: 672, name: 'Пантера', hex: '#1b1b1d', folder: 'panther' },
+    { id: 395, name: 'Серенада', hex: '#3d5876', folder: 'serenada' },
+    { id: 393, name: 'Эмеральд', hex: '#3e5a4b', folder: 'emerald' },
+    { id: 790, name: 'Кориандр', hex: '#6d5442', folder: 'coriandr' },
+    { id: 181, name: 'Фламенко', hex: '#a33a2f', folder: 'flamenko' },
   ];
+  const spin = window.mountExteriorSpin($('#cfg-spin'));
   const STYLE = 110000, MOCCA = 30000;
   const st = { trim: 'drive', engine: 'mt', color: COLORS[0], style: false, mocca: false };
 
@@ -102,6 +129,7 @@
     const mtInput = $('input[name=engine][value=mt]');
     if (st.trim === 'status') { st.engine = 'cvt'; $('input[name=engine][value=cvt]').checked = true; }
     mtInput.disabled = st.trim === 'status';
+    $('#engines').hidden = st.trim === 'status';
     $('#engine-note').hidden = st.trim !== 'status';
     const styleOk = st.trim === 'techno', moccaOk = st.trim === 'status';
     if (!styleOk) { st.style = false; iStyle.checked = false; }
@@ -111,13 +139,7 @@
     $('#opt-mocca').classList.toggle('is-off', !moccaOk);
 
     const blackRoof = st.trim === 'status' || st.style;
-    // фото слева меняется по комплектации; при «Мокке» показываем салон
-    const shot = st.mocca ? 'mocca' : st.trim;
-    $$('.cfg-shot').forEach((im) => {
-      const on = im.dataset.shot === shot;
-      im.classList.toggle('is-on', on);
-      im.style.filter = im.dataset.shot === 'mocca' ? 'none' : st.color.f;
-    });
+    spin.setColor(st.color.folder, st.color.name);
     bump($('#stage-trim'), `${TRIM[st.trim]} · ${st.engine === 'mt' ? '1,6 MT' : '1,8 CVT'}`);
     $('#cfg-color-name').textContent = `${st.color.name} (${st.color.id})`;
     $('#cfg-roof').textContent = blackRoof ? 'чёрная крыша' : 'крыша в цвет кузова';
@@ -139,7 +161,6 @@
 
     // передаём в кредит
     cPrice.value = p;
-    $('#c-price-hint').textContent = `Подставлена из конфигуратора: ${TRIM[st.trim]} · ${st.engine === 'mt' ? '1,6 MT' : '1,8 CVT'}${st.style ? ' · «Стиль»' : ''}${st.mocca ? ' · «Мокка»' : ''}`;
     calc();
   }
 
@@ -156,9 +177,12 @@
     });
   });
   [cPrice, cDown, cRate, cTrade].forEach((el) => el.addEventListener('input', calc));
-  cPrice.addEventListener('input', () => { $('#c-price-hint').textContent = 'Задана вручную'; });
 
   function calc() {
+    [cPrice, cDown, cRate].forEach((slider) => {
+      const progress = (Number(slider.value) - Number(slider.min)) / (Number(slider.max) - Number(slider.min));
+      slider.style.setProperty('--range-fill', `calc(${progress * 100}% + ${10 - progress * 20}px)`);
+    });
     const price = +cPrice.value;
     let down = price * (+cDown.value / 100);
     if (cTrade.checked) down += TRADE_IN;
@@ -184,19 +208,227 @@
     $$('.specs dd[data-mt]').forEach((d) => { d.textContent = d.dataset[k]; });
   }));
 
-  /* ---------- Тест-драйв ---------- */
-  $('#drive-form').addEventListener('submit', (e) => { e.preventDefault(); $('#form-ok').hidden = false; });
+  const specViewTabs = $$('[data-spec-view]');
+  function selectSpecView(tab) {
+    const changed = tab.getAttribute('aria-selected') !== 'true';
+    specViewTabs.forEach((item) => {
+      const selected = item === tab;
+      item.setAttribute('aria-selected', selected);
+      item.tabIndex = selected ? 0 : -1;
+      const panel = document.getElementById(item.getAttribute('aria-controls'));
+      panel.hidden = !selected;
+      if (selected && changed && !reduce) {
+        panel.getAnimations().forEach(animation => animation.cancel());
+        panel.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 500, easing: 'cubic-bezier(.23,1,.32,1)' });
+        panel.querySelectorAll('.dimension-guides path, .dimension-lines path').forEach((line) => {
+          line.getAnimations().forEach(animation => animation.cancel());
+          line.animate([{ strokeDashoffset: '1' }, { strokeDashoffset: '0' }], { duration: 1400, easing: 'cubic-bezier(.23,1,.32,1)' });
+        });
+        const labels = panel.querySelector('.dimension-labels');
+        labels.getAnimations().forEach(animation => animation.cancel());
+        labels.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 650, fill: 'backwards' });
+      }
+    });
+  }
+  specViewTabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => selectSpecView(tab));
+    tab.addEventListener('keydown', (event) => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      let next = event.key === 'ArrowLeft' ? (index + specViewTabs.length - 1) % specViewTabs.length : (index + 1) % specViewTabs.length;
+      if (event.key === 'Home') next = 0;
+      if (event.key === 'End') next = specViewTabs.length - 1;
+      selectSpecView(specViewTabs[next]);
+      specViewTabs[next].focus();
+    });
+  });
+
+  /* ---------- Заявки и тест-драйв ---------- */
+  const driveForm = $('#drive-form');
+  const leadDialog = $('#lead-dialog');
+  const dialogTitle = $('#lead-dialog-title');
+  const dialogForm = driveForm.cloneNode(true);
+  dialogForm.removeAttribute('id');
+  dialogForm.removeAttribute('data-reveal');
+  dialogForm.removeAttribute('style');
+  dialogForm.classList.add('lead-dialog-form');
+  dialogForm.querySelector('.form-ok').removeAttribute('id');
+  $('.lead-dialog-content', leadDialog).appendChild(dialogForm);
+
+  function bindLeadForm(form) {
+    const phone = $('input[type="tel"]', form);
+    const status = $('.form-ok', form);
+    status.setAttribute('role', 'status');
+    phone.addEventListener('input', () => {
+      const digits = phone.value.replace(/\D/g, '');
+      phone.setCustomValidity(!phone.value || (digits.length >= 10 && digits.length <= 15) ? '' : 'Введите телефон с кодом страны');
+    });
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const digits = phone.value.replace(/\D/g, '');
+      if (digits.length < 10 || digits.length > 15) {
+        phone.setCustomValidity('Введите телефон с кодом страны');
+        phone.reportValidity();
+        return;
+      }
+      status.hidden = false;
+    });
+  }
+  bindLeadForm(driveForm);
+  bindLeadForm(dialogForm);
+
+  $$('[data-lead-dialog]').forEach((trigger) => {
+    trigger.addEventListener('click', (event) => {
+      if (typeof leadDialog.showModal !== 'function') return;
+      event.preventDefault();
+      const isDrive = trigger.dataset.leadDialog === 'drive';
+      const status = $('.form-ok', dialogForm);
+      if (!status.hidden) dialogForm.reset();
+      status.hidden = true;
+      dialogTitle.textContent = isDrive ? 'Записаться на тест-драйв' : 'Оставить заявку';
+      $('button[type="submit"]', dialogForm).textContent = isDrive ? 'Записаться на тест-драйв' : 'Отправить заявку';
+      if (!leadDialog.open) {
+        leadDialog.showModal();
+        $('input[name="name"]', dialogForm).focus({ preventScroll: true });
+      }
+      document.body.classList.add('dialog-open');
+    });
+  });
+  const compareDialog = $('#compare-dialog');
+  $('#compare-open').addEventListener('click', () => {
+    compareDialog.showModal();
+    document.body.classList.add('dialog-open');
+  });
+
+  const creditDialog = $('#credit');
+  $$('[data-credit-dialog]').forEach((trigger) => {
+    trigger.addEventListener('click', (event) => {
+      event.preventDefault();
+      if (!creditDialog.open) creditDialog.showModal();
+      document.body.classList.add('dialog-open');
+    });
+  });
+  $('.calc-res a', creditDialog).addEventListener('click', () => creditDialog.close());
+
+  [leadDialog, compareDialog, creditDialog].forEach((dialog) => {
+    $('.lead-dialog-close', dialog).addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => {
+      if (event.target !== dialog) return;
+      const bounds = dialog.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) {
+        dialog.close();
+      }
+    });
+    dialog.addEventListener('close', () => document.body.classList.remove('dialog-open'));
+  });
 
   render();
   ready = true;
 
-  /* ---------- Появление при прокрутке: один раз ---------- */
+  const statisticCounters = $$('.stats b[data-count]');
+  if ('IntersectionObserver' in window && !reduce) {
+    const counterObserver = new IntersectionObserver((entries) => {
+      entries.forEach(({ target, isIntersecting }) => {
+        if (!isIntersecting) return;
+        counterObserver.unobserve(target);
+        const value = Number(target.dataset.count);
+        const decimals = (target.dataset.count.split('.')[1] || '').length;
+        const suffix = target.dataset.suffix || '';
+        const formatter = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+        const start = performance.now();
+        function tick(now) {
+          const progress = Math.min(1, (now - start) / 2200);
+          target.textContent = formatter.format(value * (1 - Math.pow(1 - progress, 3))) + suffix;
+          if (progress < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      });
+    }, { threshold: 0.6 });
+    statisticCounters.forEach((counter) => {
+      counter.textContent = '0' + (counter.dataset.suffix || '');
+      counterObserver.observe(counter);
+    });
+  }
+
+  $$('.comfort').forEach((comfort) => {
+    const comfortTrack = $('.comfort-track', comfort);
+    const comfortCards = $$('.comfort-card', comfort);
+    const motionQuery = matchMedia(comfort.classList.contains('comfort-with-film')
+      ? '(max-width:760px), (max-height:1049px), (prefers-reduced-motion:reduce)'
+      : '(max-width:760px), (prefers-reduced-motion:reduce)');
+    let comfortFrame = 0;
+    function updateComfort() {
+      comfortFrame = 0;
+      if (!motionQuery.matches) {
+        const bounds = comfort.getBoundingClientRect();
+        const sticky = $('.comfort-sticky', comfort);
+        const distance = Math.max(1, comfort.offsetHeight - sticky.offsetHeight);
+        const pinTop = parseFloat(getComputedStyle(sticky).top) || 0;
+        const progress = Math.max(0, Math.min(1, (pinTop - bounds.top) / distance));
+        const travel = comfortCards[comfortCards.length - 1].offsetLeft - comfortCards[0].offsetLeft;
+        comfortTrack.style.transform = `translateX(${-travel * progress}px)`;
+      }
+      let focused = comfortCards[0];
+      let closest = Infinity;
+      comfortCards.forEach((card) => {
+        const bounds = card.getBoundingClientRect();
+        card.classList.toggle('is-visible', bounds.right > 0 && bounds.left < innerWidth && bounds.bottom > 0 && bounds.top < innerHeight);
+        const distance = Math.abs(bounds.left + bounds.width / 2 - innerWidth / 2);
+        if (distance < closest) {
+          focused = card;
+          closest = distance;
+        }
+      });
+      comfortCards.forEach(card => card.classList.toggle('is-focused', card === focused));
+    }
+    function queueComfort() {
+      if (!comfortFrame) comfortFrame = requestAnimationFrame(updateComfort);
+    }
+    addEventListener('scroll', queueComfort, { passive: true });
+    $('.comfort-window', comfort).addEventListener('scroll', queueComfort, { passive: true });
+    addEventListener('resize', queueComfort);
+    updateComfort();
+  });
+
+  const handlingVideo = $('.handling-photo video');
+  handlingVideo.addEventListener('playing', () => {
+    handlingVideo.classList.add('has-started');
+  }, { once: true });
+
+  /* Видеоролики воспроизводятся без звука при входе в область просмотра. */
+  if ('IntersectionObserver' in window && !reduce) {
+    const videoObserver = new IntersectionObserver((entries) => {
+      entries.forEach(({ target, isIntersecting }) => {
+        if (isIntersecting) {
+          target.muted = true;
+          target.play().catch(() => {});
+        } else {
+          target.pause();
+        }
+      });
+    }, { threshold: 0 });
+    $$('video[data-play-on-view]').forEach((video) => videoObserver.observe(video));
+  }
+
+  /* ---------- Шаговое появление при прокрутке в обе стороны ---------- */
   const targets = $$('[data-reveal]');
   if ('IntersectionObserver' in window && !reduce) {
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-    targets.forEach((t) => io.observe(t));
+    const reveal = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add('is-in');
+      });
+    }, { rootMargin: '0px 0px -5% 0px', threshold: 0.03 });
+    // Reset outside a larger observation area so translation cannot trigger a
+    // feedback loop at the viewport edge when scrolling in either direction.
+    const reset = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) entry.target.classList.remove('is-in');
+      });
+    }, { rootMargin: '96px 0px', threshold: 0 });
+    targets.forEach((target) => {
+      reveal.observe(target);
+      reset.observe(target);
+    });
   } else targets.forEach((t) => t.classList.add('is-in'));
 
-  /* подсказка 3D гаснет после первого касания */
-  stage.addEventListener('pointerdown', () => $('.v3-hint').classList.add('is-gone'), { once: true });
 })();

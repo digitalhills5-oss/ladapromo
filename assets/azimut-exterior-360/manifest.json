@@ -1,0 +1,169 @@
+{
+  "model": "LADA Azimut",
+  "sourcePage": "https://www.lada.ru/cars/azimut/azimut",
+  "showroom": "https://showroom-l-pro.ldxcvz.ru/azimut?color=emerald&mode=exterior",
+  "sourceScript": "https://showroom-l-pro.ldxcvz.ru/assets/js/app.e5925ece.js",
+  "frameCountPerColorPerDevice": 36,
+  "frameAngles": [
+    0,
+    10,
+    20,
+    30,
+    40,
+    50,
+    60,
+    70,
+    80,
+    90,
+    100,
+    110,
+    120,
+    130,
+    140,
+    150,
+    160,
+    170,
+    180,
+    190,
+    200,
+    210,
+    220,
+    230,
+    240,
+    250,
+    260,
+    270,
+    280,
+    290,
+    300,
+    310,
+    320,
+    330,
+    340,
+    350
+  ],
+  "highQualityAngles": [
+    0,
+    50,
+    90
+  ],
+  "devices": [
+    "desktop",
+    "mobile"
+  ],
+  "colors": [
+    {
+      "title": "ТЕМНО-СЕРЫЙ \"БОРНЕО\" (633) - МЕТАЛЛИК",
+      "hex": "#444E4E",
+      "folder": "borneo",
+      "prefix": "AZIMUTborneo_day00"
+    },
+    {
+      "title": "ЗОЛОТИСТО-КОРИЧНЕВЫЙ \"КОРИАНДР\" (790) - МЕТАЛЛИК",
+      "hex": "#706C62",
+      "folder": "coriandr",
+      "prefix": "AZIMUTcoriandr_day00"
+    },
+    {
+      "title": "ЗЕЛЕНЫЙ \"ЭМЕРАЛЬД\" (393)",
+      "hex": "#6E7554",
+      "folder": "emerald",
+      "prefix": "AZIMUTemerald_day00"
+    },
+    {
+      "title": "БОРДОВЫЙ \"ФЛАМЕНКО\" (181) - МЕТАЛЛИК",
+      "hex": "#8D1D2C",
+      "folder": "flamenko",
+      "prefix": "AZIMUTflamenko_day00"
+    },
+    {
+      "title": "БЕЖЕВЫЙ \"ГОБИ\" (256)",
+      "hex": "#A8A193",
+      "folder": "gobi",
+      "prefix": "AZIMUTgobi_day00"
+    },
+    {
+      "title": "БЕЛЫЙ \"ЛЕДНИКОВЫЙ\" (221)",
+      "hex": "#FFFFFF",
+      "folder": "ice",
+      "prefix": "AZIMUTice_day00"
+    },
+    {
+      "title": "БИРЮЗОВЫЙ \"СЕРЕНАДА\" (395)",
+      "hex": "#485B5C",
+      "folder": "serenada",
+      "prefix": "AZIMUTserenada_day00"
+    },
+    {
+      "title": "ЧЕРНЫЙ \"ПАНТЕРА\" (672)",
+      "hex": "#161313",
+      "folder": "panther",
+      "prefix": "AZIMUTpanther_day00"
+    }
+  ],
+  "localFramePattern": "{folder}/{device}/{prefix}{angle:03d}.webp",
+  "sourceFramePattern": "https://showroom-l-pro.ldxcvz.ru/static/cars/azimut/exterior/{device}/{folder}/light/{quality}/{prefix}{angle:03d}.webp?v=0.1.6",
+  "hotspots": [
+    {
+      "title": "Полностью светодиодная оптика",
+      "file": "hotspots/headlights.webp",
+      "source": "https://showroom-l-pro.ldxcvz.ru/assets/img/1.f8dedaf7.webp"
+    },
+    {
+      "title": "Выбор дисков от практичных 16 до стильных 18-дюймовых",
+      "file": "hotspots/wheels.webp",
+      "source": "https://showroom-l-pro.ldxcvz.ru/assets/img/2.f4d3829f.webp"
+    },
+    {
+      "title": "Дорожный просвет 208 мм",
+      "file": "hotspots/clearance.webp",
+      "source": "https://showroom-l-pro.ldxcvz.ru/assets/img/3.758f3548.webp"
+    },
+    {
+      "title": "Двухцветная окраска кузова",
+      "file": "hotspots/two-tone.webp",
+      "source": "https://showroom-l-pro.ldxcvz.ru/assets/img/4.73d5337d.webp"
+    },
+    {
+      "title": "Система мониторинга слепых зон",
+      "file": "hotspots/blind-spot.webp",
+      "source": "https://showroom-l-pro.ldxcvz.ru/assets/img/24.924ab420.webp"
+    },
+    {
+      "title": "Новая концепция силовой структуры кузова",
+      "file": "hotspots/body-structure.webp",
+      "source": "https://showroom-l-pro.ldxcvz.ru/assets/img/9.aaedd61a.webp"
+    },
+    {
+      "title": "Увеличенная применяемость высокопрочных сталей",
+      "file": "hotspots/high-strength-steel.webp",
+      "source": "https://showroom-l-pro.ldxcvz.ru/assets/img/10.4c24b625.webp"
+    },
+    {
+      "title": "Надежная защита от коррозии",
+      "file": "hotspots/corrosion-protection.webp",
+      "source": "https://showroom-l-pro.ldxcvz.ru/assets/img/11.3d3f168f.webp"
+    },
+    {
+      "title": "Система контроля давления в шинах",
+      "file": "hotspots/tire-pressure.webp",
+      "source": "https://showroom-l-pro.ldxcvz.ru/assets/img/12.76cb99dc.webp"
+    },
+    {
+      "title": "Задние фонари с динамическими указателями поворота",
+      "file": "hotspots/tail-lights.webp",
+      "source": "https://showroom-l-pro.ldxcvz.ru/assets/img/6.9683caa0.webp"
+    },
+    {
+      "title": "По-настоящему функциональный багажник:",
+      "file": "hotspots/trunk.webp",
+      "source": "https://showroom-l-pro.ldxcvz.ru/assets/img/7.34028c4b.webp"
+    },
+    {
+      "title": "Омыватели передней и задней камер",
+      "file": "hotspots/camera-washers.webp",
+      "source": "https://showroom-l-pro.ldxcvz.ru/assets/img/8.512d04f4.webp"
+    }
+  ],
+  "totalFiles": 588
+}

@@ -1,33 +1,42 @@
-﻿/* LADA Azimut · промо-лендинг · дизайн-переменные
+/* LADA Azimut · промо-лендинг · дизайн-переменные
    Стиль: строгий минимализм. Чёрное и белое, тонкие линии, крупная типографика.
    Синий только для фокуса и выбранных состояний. */
 /* dsh-fonts: noto-sans-sc | 设计台字体库（SIL OFL 1.1，免费可商用），文件在 dsh-fonts/。这段由设计台管，别手改 */
 @font-face { font-family: "Noto Sans SC"; src: url("dsh-fonts/noto-sans-sc.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 /* /dsh-fonts */
+@font-face { font-family: "Atyp Text"; src: url("atyp-fonts/AtypText-Light.woff") format("woff"); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atyp Text"; src: url("atyp-fonts/AtypText-Regular.woff") format("woff"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atyp Display"; src: url("atyp-fonts/atyp-display.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atyp Display"; src: url("atyp-fonts/AtypDisplay-Light.ttf") format("truetype"); font-weight: 300; font-style: normal; font-display: swap; }
 @font-face { font-family: "Jost"; src: url("fonts/Jost-VF.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "Cormorant"; src: url("fonts/Cormorant-VF.ttf") format("truetype"); font-weight: 300 700; font-display: swap; }
 :root {
   /* цвет */
-  --bg: #FAFAF9;
-  --surface: #FFFFFF;
-  --text: #18181B;
-  --muted: #5E5E66;
-  --line: #E4E4E7;
-  --primary: #18181B;
+  color-scheme: dark;
+  --bg: #0C0C0E;
+  --surface: #16161A;
+  --text: #FFFFFF;
+  --muted: #D4D4D8;
+  --line: #29292D;
+  --control-line: rgba(255,255,255,.28);
+  --primary: #28282D;
   --on-primary: #FFFFFF;
-  --accent: #2563EB;
+  --accent: #FD7A22;
+  --accent-hover: #FF9148;
 
-  --dark-bg: #0C0C0E;
-  --dark-surface: #16161A;
-  --dark-text: #F4F4F2;
-  --dark-muted: #A1A1AA;
-  --dark-line: #2A2A30;
+  --dark-bg: var(--bg);
+  --dark-surface: var(--surface);
+  --dark-text: var(--text);
+  --dark-muted: var(--muted);
+  --dark-line: var(--line);
+  --glass: rgba(12,12,14,.62);
+  --glass-strong: rgba(12,12,14,.84);
+  --glass-line: rgba(255,255,255,.12);
+  --glass-filter: blur(18px) saturate(1.15);
 
   /* шрифт */
-  /* Jost: тонкий геометрический гротеск (в духе Futura), кириллица, SIL OFL.
-     Заголовки 200–300, текст 400. Cormorant: акцентные цитаты, курсив. */
-  --font: "Jost", "Futura PT", "Century Gothic", "Segoe UI", system-ui, sans-serif;
-  --font-serif: "Cormorant", "Cormorant Garamond", Georgia, serif;
+  --font: "Atyp Text", "Segoe UI", sans-serif;
+  --font-display: "Atyp Display", "Segoe UI", sans-serif;
   --w-thin: 200;
   --w-light: 300;
   --w-regular: 400;
@@ -47,13 +56,15 @@
   --s-32: 32px; --s-48: 48px; --s-64: 64px; --s-96: 96px; --s-128: 128px;
   --density: 1;
   --section: calc(var(--s-128) * var(--density));
-  --container: 1280px;
-  --gutter: clamp(20px, 4vw, 48px);
+  --container: 96%;
+  --max-w: 1600px;
+  --gutter: 2vw;
 
   /* форма */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-pill: 999px;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-pill: 0;
+  --button-cut: 22px;
   --shadow-1: 0 1px 2px rgba(24,24,27,.06);
   --shadow-2: 0 12px 40px rgba(24,24,27,.10);
 

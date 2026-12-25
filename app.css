@@ -938,6 +938,7 @@ body.dialog-open{overflow:hidden}
   .handling-photo figcaption{padding:10px}
 }
 @media (max-width:760px){
+  .js .design-intro.is-in .lead{transition-delay:30ms}
   .launch-film{display:none}
   #comfort .comfort-heading{padding-top:0}
   .hero-manifest{padding:24px}

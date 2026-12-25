@@ -30,6 +30,12 @@
   const loader = document.querySelector('.page-loader');
   const loaderProgress = loader.querySelector('.page-loader-progress span');
   const loaderPercent = loader.querySelector('.page-loader-percent');
+  const lowPower = (navigator.deviceMemory && navigator.deviceMemory <= 4)
+    || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4)
+    || navigator.connection?.saveData;
+  const maxCache = lowPower ? 14 : 20;
+  const preloadConcurrency = lowPower ? 2 : 3;
+  const backgroundLimit = lowPower ? 24 : frameCount;
 
   const clamp = value => Math.max(0, Math.min(1, value));
   const ease = value => {
@@ -48,8 +54,12 @@
       return promise;
     }
     const image = new Image();
+    image.decoding = 'async';
     const promise = new Promise((resolve, reject) => {
-      image.onload = () => resolve(image);
+      image.onload = async () => {
+        try { await image.decode(); } catch {}
+        resolve(image);
+      };
       image.onerror = () => {
         cache.delete(url);
         reject(new Error('Hero frame unavailable'));
@@ -58,32 +68,39 @@
     });
     cache.set(url, promise);
     // Keep only nearby decoded frames, especially on mobile devices.
-    while (cache.size > 24) cache.delete(cache.keys().next().value);
+    while (cache.size > maxCache) cache.delete(cache.keys().next().value);
     return promise;
   }
 
   async function preloadHero() {
     const version = ++preloadVersion;
-    const total = reducedMotion.matches || !context ? 1 : frameCount;
-    let next = 0;
+    if (reducedMotion.matches || !context) {
+      document.documentElement.classList.remove('is-loading');
+      return;
+    }
+    const critical = Math.min(frameCount, lowPower ? 4 : 8);
     let completed = 0;
-    async function loadNext() {
-      while (next < total && version === preloadVersion) {
+    let next = 0;
+    async function loadNext(limit) {
+      while (next < limit && version === preloadVersion) {
         const index = next++;
-        try {
-          await loadFrame(index);
-        } catch {
-          // Keep the landing accessible if an individual frame is unavailable.
-        }
-        if (version !== preloadVersion) return;
+        try { await loadFrame(index); } catch {}
         completed++;
-        const progress = completed / total;
-        loaderProgress.style.transform = `scaleX(${progress})`;
-        loaderPercent.textContent = `${Math.round(progress * 100)}%`;
+        loaderProgress.style.transform = `scaleX(${completed / critical})`;
+        loaderPercent.textContent = `${Math.round(completed / critical * 100)}%`;
       }
     }
-    await Promise.all(Array.from({ length: Math.min(8, total) }, loadNext));
-    if (version === preloadVersion) document.documentElement.classList.remove('is-loading');
+    await Promise.all(Array.from({ length: Math.min(preloadConcurrency, critical) }, () => loadNext(critical)));
+    if (version !== preloadVersion) return;
+    document.documentElement.classList.remove('is-loading');
+    const continueLoading = async () => {
+      while (next < backgroundLimit && version === preloadVersion) {
+        const batchEnd = Math.min(backgroundLimit, next + preloadConcurrency);
+        await Promise.all(Array.from({ length: batchEnd - next }, () => loadNext(batchEnd)));
+        await new Promise(resolve => setTimeout(resolve, 50));
+      }
+    };
+    (window.requestIdleCallback || setTimeout)(continueLoading, 120);
   }
 
   function paint(image) {
@@ -117,7 +134,7 @@
     previousIndex = index;
     const pending = loadFrame(index);
     // Preload in both directions so reversing the scroll remains responsive.
-    for (let distance = 1; distance <= 5; distance++) {
+    for (let distance = 1; distance <= (lowPower ? 2 : 3); distance++) {
       const ahead = index + direction * distance;
       const behind = index - direction * distance;
       if (ahead >= 0 && ahead < frameCount) loadFrame(ahead).catch(() => {});

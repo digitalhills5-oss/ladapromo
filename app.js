@@ -24,6 +24,7 @@
 
   /* Мягкая прокрутка колеса мыши с нативным позиционированием страницы. */
   const scrollMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const desktopWheel = matchMedia('(min-width:761px) and (hover:hover) and (pointer:fine)');
   let scrollFrame = 0;
   let scrollTarget = scrollY;
   let scrollTime = 0;
@@ -53,7 +54,7 @@
   }
 
   addEventListener('wheel', (event) => {
-    if (event.defaultPrevented || event.ctrlKey || scrollMotion.matches || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    if (!desktopWheel.matches || event.defaultPrevented || event.ctrlKey || scrollMotion.matches || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
     if (document.body.classList.contains('dialog-open') || event.target.closest('dialog, input[type="range"]')) {
       stopSmoothScroll();
       return;

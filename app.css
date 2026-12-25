@@ -1,5 +1,5 @@
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:var(--fs-16);line-height:1.6;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1}
 html.is-loading,html.is-loading body{overflow:hidden}
 .page-loader{display:none}
@@ -48,7 +48,7 @@ figure{margin:0}
 
 
 /* шапка */
-.hdr{position:absolute;inset:0 0 auto;z-index:50;color:#fff;transition:background var(--dur) var(--ease),color var(--dur) var(--ease),border-color var(--dur) var(--ease);border-bottom:1px solid transparent}
+.hdr{position:fixed;inset:0 0 auto;z-index:50;color:#fff;transition:background var(--dur) var(--ease),color var(--dur) var(--ease),border-color var(--dur) var(--ease);border-bottom:1px solid transparent}
 .hdr,.hdr.is-solid{background:var(--glass);color:var(--text);border-color:var(--glass-line);backdrop-filter:var(--glass-filter);-webkit-backdrop-filter:var(--glass-filter)}
 .hdr.is-solid{background:var(--glass-strong)}
 .hdr.is-solid .hdr-cta{color:var(--text)}
@@ -390,7 +390,8 @@ figure{margin:0}
   .feature-card{min-height:460px}
 }
 @media (max-width:760px){
-  .hdr-in{gap:var(--s-12)}
+  html{scroll-padding-top:50px}
+  .hdr-in{height:50px;gap:var(--s-12)}
   .hdr-cta{padding-inline:var(--s-16);flex-shrink:0}
   .split,.duo,.trio,.specs-grid{grid-template-columns:1fr}
   .split{gap:var(--s-24)}
@@ -451,10 +452,25 @@ figure{margin:0}
   .seg{display:flex}
   .seg-opt{flex:1}
   .seg-opt span{width:100%;justify-content:center;padding:0 var(--s-12);white-space:normal;text-align:center;line-height:1.3}
-  .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;align-items:center;justify-content:space-between;gap:var(--s-16);padding:var(--s-12) var(--gutter) calc(var(--s-12) + env(safe-area-inset-bottom));border-top:1px solid var(--glass-line)}
-  .mbar span{display:block;font-size:var(--fs-12);color:var(--muted)}
-  .mbar b{font-size:var(--fs-16);font-weight:var(--w-medium)}
-  .ftr{padding-bottom:calc(var(--s-96) + 72px)}
+  .quick-action[data-credit-dialog]{display:none}
+  /* Быстрые действия: фиксированная нижняя панель, две кнопки в ряд, текст виден всегда */
+  nav.quick-actions{position:fixed;top:auto;bottom:0;left:0;right:0;width:100%;height:auto;transform:none;display:flex;flex-direction:row;gap:0;z-index:60;border-top:1px solid var(--glass-line);background:var(--glass-strong);backdrop-filter:var(--glass-filter);-webkit-backdrop-filter:var(--glass-filter)}
+  nav.quick-actions .quick-action{position:relative;flex:1 1 50%;min-width:0;width:50%;height:auto;min-height:56px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;padding:var(--s-12) var(--s-8);padding-bottom:calc(var(--s-12) + env(safe-area-inset-bottom));background:transparent;border:0}
+  nav.quick-actions .quick-action+.quick-action{border-left:1px solid var(--glass-line)}
+  nav.quick-actions .quick-action svg{width:20px;height:20px;flex:0 0 20px}
+  nav.quick-actions .quick-action .quick-action-label{position:static;display:block;opacity:1;visibility:visible;transform:none;height:auto;padding:0;background:transparent;border:0;font-size:11px;letter-spacing:.06em;white-space:normal;text-align:center;line-height:1.3}
+  nav.quick-actions .quick-action[data-credit-dialog]{display:none}
+  nav.quick-actions .quick-action:not([data-credit-dialog]){flex-basis:50%;width:50%}
+  .quick-action:focus-visible .quick-action-label,.quick-action:hover .quick-action-label{transform:none}
+  .ftr{padding-bottom:calc(var(--s-96) - 5px)}
+  /* Мобильные правки 25.12: поля, текст, характеристики */
+  .wrap{padding:0 10px}
+  .section{padding-bottom:48px}
+  .lead{text-align:center}
+  .spec-view-tabs{justify-content:center}
+  .specs-modification{grid-column:1;grid-row:3}
+  .spec-dimensions{grid-column:1;grid-row:2;align-self:end;width:100%;margin-left:0;order:0}
+  .spec-view-tab{width:110px;height:84px}
 }
 @media (max-width:360px){.stats b{font-size:38px}}
 
@@ -917,4 +933,45 @@ body.dialog-open{overflow:hidden}
   .drive{min-height:0;background-size:100% auto;background-position:center top}
   .drive-in{min-height:0;padding-top:clamp(150px,38vw,240px);padding-bottom:32px}
   .drive-form{justify-self:center}
+  .handling-photo{height:460px}
+  .stats{margin-top:20px}
+  .handling-photo figcaption{padding:10px}
+}
+@media (max-width:760px){
+  .launch-film{display:none}
+  #comfort .comfort-heading{padding-top:0}
+  .hero-manifest{padding:24px}
+  .hero-scroll-fallback,.hero-scroll-canvas,.hero-final-frame{inset:0;width:100%;height:calc(100svh - 150px);transform:translateY(-150px) scaleX(1);transform-origin:center top}
+  .spec-view-tab{width:150px;height:105px}
+  .cfg-spin-image{width:max(176cqw,125cqh)}
+  .panorama-point{width:40px;height:40px}
+  .cfg-stage-bottom{bottom:0;right:0;left:0}
+  .drive{background-size:150% !important}
+  .cfg-spin-controls{display:none}
+  .eyebrow{text-align:left;padding-left:10px;font-size:10px}
+  .cfg-spin-hint{font-size:9px}
+  .cfg-spin-hint b{display:none}
+  .trim-b{padding:16px}
+  .panorama-hint{display:none}
+  .panorama-toolbar{left:auto;right:12px;top:15px;bottom:auto}
+}
+
+/* Небольшая задержка появления вводного текста. */
+p.lead{transition-delay:130ms}
+
+/* Текст появляется сразу во всех разделах, кроме hero-scroll-stage. */
+.js [data-reveal]:not(.hero-scroll-stage *),
+.js [data-reveal]:not(.hero-scroll-stage *) .dimension-labels,
+.js .comfort-card>div,
+.js .handling-photo.caption-reveal figcaption{
+  opacity:1;
+  visibility:visible;
+  filter:none;
+  transform:none;
+  transition:none;
+}
+.js [data-reveal]:not(.hero-scroll-stage *) img,
+.js .wide-photo[data-reveal]:not(.hero-scroll-stage *) img{
+  transform:none;
+  transition:none;
 }
